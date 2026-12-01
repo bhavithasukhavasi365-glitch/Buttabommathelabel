@@ -132,7 +132,9 @@ a{color:inherit;text-decoration:none}
   font-size:14px;
 }
 
-.primary-button:hover{background:#624575}
+.primary-button:hover{
+  background:#624575;
+}
 
 .container{
   max-width:1200px;
@@ -140,7 +142,9 @@ a{color:inherit;text-decoration:none}
   padding:0 20px;
 }
 
-.section{padding:55px 0 20px}
+.section{
+  padding:55px 0 20px;
+}
 
 .section-heading{
   text-align:center;
@@ -153,7 +157,9 @@ a{color:inherit;text-decoration:none}
   margin:10px 0;
 }
 
-.section-heading p{color:var(--muted)}
+.section-heading p{
+  color:var(--muted);
+}
 
 .search-panel{
   max-width:760px;
@@ -362,7 +368,9 @@ a{color:inherit;text-decoration:none}
   object-fit:contain;
 }
 
-.details{padding:19px}
+.details{
+  padding:19px;
+}
 
 .tag{
   font-size:11px;
@@ -390,18 +398,17 @@ a{color:inherit;text-decoration:none}
   flex-wrap:wrap;
   font-size:13px;
   color:#62596a;
+  align-items:center;
 }
+
+/* AVAILABLE / SOLD OUT */
 
 .stock{
   background:#e9f0e5;
   color:#365b3a;
-  padding:6px 10px;
+  padding:6px 12px;
   border-radius:20px;
-}
-
-.stock.low{
-  background:#fff0e5;
-  color:#87502d;
+  font-weight:600;
 }
 
 .stock.sold{
@@ -464,7 +471,11 @@ footer{
 }
 
 footer a{text-decoration:underline}
-footer p{font-size:13px;opacity:.85}
+
+footer p{
+  font-size:13px;
+  opacity:.85;
+}
 
 dialog{
   border:0;
@@ -536,13 +547,18 @@ dialog::backdrop{
 }
 
 @media(max-width:800px){
+
   .product-grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
-  .category-image{height:210px}
+
+  .category-image{
+    height:210px;
+  }
 }
 
 @media(max-width:600px){
+
   .menu-button{display:block}
   .nav-inner{flex-wrap:wrap}
   .brand{font-size:18px}
@@ -554,33 +570,70 @@ dialog::backdrop{
     gap:0;
   }
 
-  .nav-links.open{display:flex}
+  .nav-links.open{
+    display:flex;
+  }
 
   .nav-links a{
     padding:12px 5px;
     border-top:1px solid var(--line);
   }
 
-  .hero{padding:42px 16px 65px}
+  .hero{
+    padding:42px 16px 65px;
+  }
+
   .category-grid{gap:10px}
-  .category-image{height:145px}
-  .category-title{font-size:16px;padding:12px 5px 4px}
-  .category-count{font-size:11px;padding-bottom:12px}
+
+  .category-image{
+    height:145px;
+  }
+
+  .category-title{
+    font-size:16px;
+    padding:12px 5px 4px;
+  }
+
+  .category-count{
+    font-size:11px;
+    padding-bottom:12px;
+  }
+
   .product-grid{gap:12px}
   .photo{height:250px}
   .details{padding:12px}
   .details h3{font-size:17px}
   .price{font-size:18px}
   .meta{font-size:11px}
-  .enquire{font-size:11px;padding:11px 6px}
-  .gallery-arrow{width:29px;height:29px;font-size:15px}
-  .gallery-thumbs button{flex-basis:42px;height:50px}
+
+  .enquire{
+    font-size:11px;
+    padding:11px 6px;
+  }
+
+  .gallery-arrow{
+    width:29px;
+    height:29px;
+    font-size:15px;
+  }
+
+  .gallery-thumbs button{
+    flex-basis:42px;
+    height:50px;
+  }
 }
 
 @media(max-width:380px){
-  .product-grid{grid-template-columns:1fr}
-  .photo{height:390px}
+
+  .product-grid{
+    grid-template-columns:1fr;
+  }
+
+  .photo{
+    height:390px;
+  }
 }
+
 </style>
 </head>
 
@@ -591,6 +644,7 @@ BUTTABOMMA THE LABEL · INDIA & INTERNATIONAL
 </div>
 
 <nav class="nav">
+
 <div class="nav-inner">
 
 <a href="#home" class="brand">
@@ -605,17 +659,25 @@ Buttabomma The Label
 </button>
 
 <div class="nav-links" id="navLinks">
+
 <a href="#home">Home</a>
+
 <a href="#categories">Categories</a>
+
 <a href="#collections">Collections</a>
+
 <a href="#about">About Us</a>
+
 <a href="https://www.instagram.com/buttabomma_thelabel/"
-   target="_blank" rel="noopener">
+   target="_blank"
+   rel="noopener">
 Instagram
 </a>
+
 </div>
 
 </div>
+
 </nav>
 
 <header class="hero" id="home">
@@ -643,12 +705,13 @@ Explore Our Collection
 </header>
 
 <div class="search-panel">
+
 <div class="search-wrap">
 
 <input
   id="searchInput"
   type="search"
-  placeholder="Search Georgette, Chiffon, Cotton..."
+  placeholder="Search Chiffon, Paithani, Patola..."
   aria-label="Search products">
 
 <button id="searchButton" type="button">
@@ -656,36 +719,59 @@ Search
 </button>
 
 </div>
+
 </div>
 
 <section class="section" id="categories" hidden>
+
 <div class="container">
 
 <div class="section-heading">
-<div class="eyebrow">Explore Our Styles</div>
+
+<div class="eyebrow">
+Explore Our Styles
+</div>
+
 <h2>Shop By Category</h2>
+
 <p>Find your favourite boutique collection.</p>
+
 </div>
 
 <div class="category-grid" id="categoryGrid"></div>
 
 </div>
+
 </section>
 
 <section class="section" id="collections">
+
 <div class="container">
 
 <div class="section-heading">
-<div class="eyebrow">Handpicked For You</div>
+
+<div class="eyebrow">
+Handpicked For You
+</div>
+
 <h2>Our Collections</h2>
-<p>Browse our latest available styles.</p>
+
+<p>Browse our latest boutique styles.</p>
+
 </div>
 
 <div class="filter-bar" id="filterBar"></div>
 
 <div class="collection-meta">
-<span id="count">Loading collection...</span>
-<span>Tap any dress photo to view it fully</span>
+
+<span id="count">
+Loading collection...
+</span>
+
+<span>
+Tap any dress photo to view it fully
+</span>
+
 </div>
 
 <p id="message" class="empty" role="status">
@@ -695,11 +781,15 @@ Loading our latest styles...
 <div class="product-grid" id="catalogue"></div>
 
 </div>
+
 </section>
 
 <section class="about" id="about">
 
-<div class="eyebrow">A Little About Us</div>
+<div class="eyebrow">
+A Little About Us
+</div>
+
 <h2>Buttabomma The Label</h2>
 
 <p>
@@ -740,7 +830,7 @@ Connect With Us
 
 </footer>
 
-<!-- Fullscreen product photo viewer -->
+<!-- FULLSCREEN PHOTO VIEWER -->
 
 <dialog id="viewer" aria-label="Product photo gallery">
 
@@ -789,7 +879,7 @@ const SUPABASE_KEY =
 const INSTAGRAM_DM =
 "https://ig.me/m/buttabomma_thelabel";
 
-/* PRODUCT CATEGORIES */
+/* ALL 13 PRODUCT CATEGORIES */
 
 const CATEGORY_LIST=[
   "Georgette",
@@ -800,27 +890,41 @@ const CATEGORY_LIST=[
   "Mul Chanderi",
   "Mul Cotton",
   "Half Sarees",
-  "Designer Frocks"
+  "Designer Frocks",
+  "Handloom Narayanpeta",
+  "Paithani",
+  "Patola",
+  "Organza"
 ];
 
 /* PAGE ELEMENTS */
 
 const root=document.getElementById("catalogue");
+
 const viewer=document.getElementById("viewer");
+
 const count=document.getElementById("count");
+
 const message=document.getElementById("message");
+
 const searchInput=document.getElementById("searchInput");
+
 const filterBar=document.getElementById("filterBar");
+
 const categoryGrid=document.getElementById("categoryGrid");
 
 let allProducts=[];
+
 let activeCategory="All";
+
 let viewerPhotos=[];
+
 let viewerIndex=0;
 
 /* CATEGORY HELPERS */
 
 function normalizeCategory(value){
+
   return String(value||"")
     .trim()
     .toLowerCase()
@@ -828,6 +932,7 @@ function normalizeCategory(value){
 }
 
 function categoryOf(item){
+
   const value=normalizeCategory(item.category);
 
   return CATEGORY_LIST.find(
@@ -835,7 +940,10 @@ function categoryOf(item){
   )||"Uncategorised";
 }
 
+/* HIDE EMPTY CATEGORIES */
+
 function categories(){
+
   return CATEGORY_LIST.filter(
     category=>allProducts.some(
       item=>categoryOf(item)===category
@@ -846,7 +954,10 @@ function categories(){
 /* PRODUCT PHOTOS */
 
 function photosFor(item){
-  const primary=String(item.image||"").trim();
+
+  const primary=String(
+    item.image||""
+  ).trim();
 
   const extras=Array.isArray(item.images)
     ?item.images.filter(
@@ -860,34 +971,46 @@ function photosFor(item){
 }
 
 function imageFor(item){
+
   return photosFor(item)[0]||"";
 }
 
 function formatPrice(price){
-  return "₹"+Number(price||0).toLocaleString("en-IN");
+
+  return "₹"+Number(
+    price||0
+  ).toLocaleString("en-IN");
 }
 
 /* OPEN INSTAGRAM DIRECT CHAT */
 
 function openInstagramDM(){
+
   window.location.href=INSTAGRAM_DM;
 }
 
 /* CATEGORY SELECTION */
 
 function selectCategory(category){
+
   activeCategory=category;
+
   searchInput.value="";
+
   renderFilters();
+
   renderProducts();
 
   document.getElementById("collections")
-    .scrollIntoView({behavior:"smooth"});
+    .scrollIntoView({
+      behavior:"smooth"
+    });
 }
 
 /* CATEGORY CARDS */
 
 function renderCategories(){
+
   categoryGrid.replaceChildren();
 
   const available=categories();
@@ -896,6 +1019,7 @@ function renderCategories(){
     available.length===0;
 
   available.forEach(category=>{
+
     const matching=allProducts.filter(
       item=>categoryOf(item)===category
     );
@@ -907,19 +1031,29 @@ function renderCategories(){
     );
 
     const button=document.createElement("button");
+
     button.type="button";
+
     button.className="category-card";
 
     const imageBox=document.createElement("div");
+
     imageBox.className="category-image";
 
     if(representative){
+
       const img=document.createElement("img");
+
       img.src=imageFor(representative);
+
       img.alt=category+" collection";
+
       img.loading="lazy";
+
       imageBox.appendChild(img);
+
     }else{
+
       const placeholder=document.createElement("div");
 
       placeholder.style.cssText=
@@ -928,22 +1062,32 @@ function renderCategories(){
         "font:italic 22px Georgia,serif;color:#413052";
 
       placeholder.textContent=category;
+
       imageBox.appendChild(placeholder);
     }
 
     const title=document.createElement("span");
+
     title.className="category-title";
+
     title.textContent=category;
 
     const total=document.createElement("span");
+
     total.className="category-count";
+
     total.textContent=
       matching.length+
       (matching.length===1?" Style":" Styles");
 
-    button.append(imageBox,title,total);
+    button.append(
+      imageBox,
+      title,
+      total
+    );
 
     button.addEventListener("click",()=>{
+
       selectCategory(category);
     });
 
@@ -954,14 +1098,21 @@ function renderCategories(){
 /* CATEGORY FILTER BUTTONS */
 
 function renderFilters(){
+
   filterBar.replaceChildren();
 
   ["All",...categories()].forEach(category=>{
+
     const button=document.createElement("button");
 
     button.type="button";
+
     button.className=
-      "filter"+(activeCategory===category?" active":"");
+      "filter"+(
+        activeCategory===category
+          ?" active"
+          :""
+      );
 
     button.textContent=category;
 
@@ -971,8 +1122,11 @@ function renderFilters(){
     );
 
     button.addEventListener("click",()=>{
+
       activeCategory=category;
+
       renderFilters();
+
       renderProducts();
     });
 
@@ -983,19 +1137,23 @@ function renderFilters(){
 /* FULLSCREEN PHOTO VIEWER */
 
 function openViewer(photos,index=0){
+
   if(!photos.length)return;
 
   viewerPhotos=photos;
+
   viewerIndex=index;
 
   updateViewer();
 
   if(!viewer.open){
+
     viewer.showModal();
   }
 }
 
 function updateViewer(){
+
   if(!viewerPhotos.length)return;
 
   document.getElementById("large").src=
@@ -1014,6 +1172,7 @@ function updateViewer(){
 }
 
 function moveViewer(direction){
+
   if(!viewerPhotos.length)return;
 
   viewerIndex=
@@ -1028,16 +1187,21 @@ function moveViewer(direction){
 function makeProductCard(item){
 
   const card=document.createElement("article");
+
   card.className="product";
+
   card.id="product-"+String(item.id);
 
   const gallery=photosFor(item);
+
   let photoIndex=0;
 
   const photo=document.createElement("div");
+
   photo.className="photo";
 
   photo.setAttribute("role","button");
+
   photo.setAttribute("tabindex","0");
 
   photo.setAttribute(
@@ -1046,16 +1210,21 @@ function makeProductCard(item){
   );
 
   const img=document.createElement("img");
+
   img.src=gallery[0]||"";
+
   img.alt=(item.name||"Dress")+" photograph";
+
   img.loading="lazy";
 
   photo.appendChild(img);
 
   let thumbnailButtons=[];
+
   let counter=null;
 
   function showPhoto(index){
+
     if(!gallery.length)return;
 
     photoIndex=
@@ -1064,11 +1233,13 @@ function makeProductCard(item){
     img.src=gallery[photoIndex];
 
     if(counter){
+
       counter.textContent=
         (photoIndex+1)+" / "+gallery.length;
     }
 
     thumbnailButtons.forEach((button,i)=>{
+
       button.classList.toggle(
         "active",
         i===photoIndex
@@ -1082,16 +1253,21 @@ function makeProductCard(item){
   }
 
   const wrapper=document.createElement("div");
+
   wrapper.appendChild(photo);
 
   let touchStartX=0;
+
   let swipeDetected=false;
 
   if(gallery.length>1){
 
     const previous=document.createElement("button");
+
     previous.type="button";
+
     previous.className="gallery-arrow previous";
+
     previous.textContent="❮";
 
     previous.setAttribute(
@@ -1100,8 +1276,11 @@ function makeProductCard(item){
     );
 
     const next=document.createElement("button");
+
     next.type="button";
+
     next.className="gallery-arrow next";
+
     next.textContent="❯";
 
     next.setAttribute(
@@ -1110,25 +1289,37 @@ function makeProductCard(item){
     );
 
     previous.addEventListener("click",e=>{
+
       e.stopPropagation();
+
       showPhoto(photoIndex-1);
     });
 
     next.addEventListener("click",e=>{
+
       e.stopPropagation();
+
       showPhoto(photoIndex+1);
     });
 
     counter=document.createElement("div");
+
     counter.className="gallery-counter";
 
-    photo.append(previous,next,counter);
+    photo.append(
+      previous,
+      next,
+      counter
+    );
 
     const thumbs=document.createElement("div");
+
     thumbs.className="gallery-thumbs";
 
     gallery.forEach((url,i)=>{
+
       const button=document.createElement("button");
+
       button.type="button";
 
       button.setAttribute(
@@ -1137,44 +1328,60 @@ function makeProductCard(item){
       );
 
       const thumb=document.createElement("img");
+
       thumb.src=url;
+
       thumb.alt="Photo "+(i+1);
+
       thumb.loading="lazy";
 
       button.appendChild(thumb);
 
       button.addEventListener("click",()=>{
+
         showPhoto(i);
       });
 
       thumbnailButtons.push(button);
+
       thumbs.appendChild(button);
     });
 
     wrapper.appendChild(thumbs);
+
     showPhoto(0);
 
     photo.addEventListener("touchstart",e=>{
+
       touchStartX=e.changedTouches[0].screenX;
+
       swipeDetected=false;
+
     },{passive:true});
 
     photo.addEventListener("touchend",e=>{
+
       const difference=
         e.changedTouches[0].screenX-touchStartX;
 
       if(Math.abs(difference)>40){
+
         swipeDetected=true;
+
         showPhoto(
           photoIndex+(difference<0?1:-1)
         );
       }
+
     },{passive:true});
   }
 
   photo.addEventListener("click",()=>{
+
     if(swipeDetected){
+
       swipeDetected=false;
+
       return;
     }
 
@@ -1182,10 +1389,13 @@ function makeProductCard(item){
   });
 
   photo.addEventListener("keydown",e=>{
+
     if(e.target!==photo)return;
 
     if(e.key==="Enter"||e.key===" "){
+
       e.preventDefault();
+
       openViewer(gallery,photoIndex);
     }
   });
@@ -1193,65 +1403,82 @@ function makeProductCard(item){
   /* PRODUCT DETAILS */
 
   const details=document.createElement("div");
+
   details.className="details";
 
   const tag=document.createElement("span");
+
   tag.className="tag";
+
   tag.textContent=categoryOf(item);
 
   const name=document.createElement("h3");
+
   name.textContent=item.name||"Boutique Style";
 
   const price=document.createElement("div");
+
   price.className="price";
+
   price.textContent=formatPrice(item.price);
 
   const meta=document.createElement("div");
+
   meta.className="meta";
 
   const sizes=document.createElement("span");
+
   sizes.textContent=
     "Sizes: "+(item.sizes||"Contact us");
 
+  /* NEW STOCK STATUS - NO QUANTITY DISPLAY */
+
   const stock=document.createElement("span");
-  const quantity=Number(item.stock||0);
+
+  const isAvailable=Number(item.stock||0)>0;
 
   stock.className=
-    "stock"+
-    (quantity===0?" sold":quantity<=1?" low":"");
+    "stock"+(isAvailable?"":" sold");
 
   stock.textContent=
-    quantity===0
-      ?"Out of stock"
-      :quantity+
-        (quantity===1
-          ?" piece available"
-          :" pieces available");
+    isAvailable?"Available":"Sold Out";
 
   meta.append(sizes,stock);
 
-  details.append(tag,name,price,meta);
+  details.append(
+    tag,
+    name,
+    price,
+    meta
+  );
 
-  /* ONE-CLICK INSTAGRAM DM BUTTON */
+  /* INSTAGRAM ENQUIRY BUTTON */
 
   const enquire=document.createElement("button");
+
   enquire.type="button";
+
   enquire.className="enquire";
 
   enquire.textContent=
-    quantity>0
+    isAvailable
       ?"Enquire on Instagram"
-      :"Currently Unavailable";
+      :"Sold Out";
 
-  if(quantity>0){
+  if(isAvailable){
+
     enquire.addEventListener("click",()=>{
+
       openInstagramDM();
     });
+
   }else{
+
     enquire.disabled=true;
   }
 
   details.appendChild(enquire);
+
   card.append(wrapper,details);
 
   return card;
@@ -1287,7 +1514,10 @@ function renderProducts(){
   root.replaceChildren();
 
   filtered.forEach(item=>{
-    root.appendChild(makeProductCard(item));
+
+    root.appendChild(
+      makeProductCard(item)
+    );
   });
 
   count.textContent=
@@ -1300,6 +1530,7 @@ function renderProducts(){
   message.hidden=filtered.length>0;
 
   if(filtered.length===0){
+
     message.textContent=
       allProducts.length===0
         ?"New styles are coming soon."
@@ -1314,17 +1545,22 @@ async function loadProducts(){
   try{
 
     const response=await fetch(
+
       SUPABASE_URL+
+
       "/rest/v1/products?select=id,name,price,sizes,stock,image,images,category&status=eq.published&order=id.asc",
+
       {
         headers:{
           "apikey":SUPABASE_KEY
         },
+
         cache:"no-store"
       }
     );
 
     if(!response.ok){
+
       throw Error(
         "Supabase returned "+response.status
       );
@@ -1333,14 +1569,18 @@ async function loadProducts(){
     const products=await response.json();
 
     if(!Array.isArray(products)){
+
       throw Error("Unexpected product data");
     }
 
     allProducts=products;
+
     activeCategory="All";
 
     renderCategories();
+
     renderFilters();
+
     renderProducts();
 
   }catch(error){
@@ -1353,6 +1593,7 @@ async function loadProducts(){
     document.getElementById("categories").hidden=true;
 
     filterBar.replaceChildren();
+
     root.replaceChildren();
 
     count.textContent="Collection unavailable";
@@ -1372,77 +1613,87 @@ searchInput.addEventListener(
 );
 
 document.getElementById("searchButton")
-.addEventListener("click",()=>{
+  .addEventListener("click",()=>{
 
-  document.getElementById("collections")
-    .scrollIntoView({behavior:"smooth"});
+    document.getElementById("collections")
+      .scrollIntoView({
+        behavior:"smooth"
+      });
 
-  renderProducts();
-});
+    renderProducts();
+  });
 
 /* MOBILE MENU */
 
 document.getElementById("menuButton")
-.addEventListener("click",()=>{
+  .addEventListener("click",()=>{
 
-  const links=document.getElementById("navLinks");
+    const links=document.getElementById("navLinks");
 
-  const isOpen=links.classList.toggle("open");
-
-  document.getElementById("menuButton")
-    .setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
-});
-
-document.querySelectorAll(".nav-links a")
-.forEach(link=>{
-
-  link.addEventListener("click",()=>{
-
-    document.getElementById("navLinks")
-      .classList.remove("open");
+    const isOpen=links.classList.toggle("open");
 
     document.getElementById("menuButton")
       .setAttribute(
         "aria-expanded",
-        "false"
+        String(isOpen)
       );
   });
-});
+
+document.querySelectorAll(".nav-links a")
+  .forEach(link=>{
+
+    link.addEventListener("click",()=>{
+
+      document.getElementById("navLinks")
+        .classList.remove("open");
+
+      document.getElementById("menuButton")
+        .setAttribute(
+          "aria-expanded",
+          "false"
+        );
+    });
+  });
 
 /* PHOTO VIEWER EVENTS */
 
 document.getElementById("closeViewer")
-.addEventListener("click",()=>{
-  viewer.close();
-});
+  .addEventListener("click",()=>{
+
+    viewer.close();
+  });
 
 document.getElementById("viewerPrevious")
-.addEventListener("click",()=>{
-  moveViewer(-1);
-});
+  .addEventListener("click",()=>{
+
+    moveViewer(-1);
+  });
 
 document.getElementById("viewerNext")
-.addEventListener("click",()=>{
-  moveViewer(1);
-});
+  .addEventListener("click",()=>{
+
+    moveViewer(1);
+  });
 
 viewer.addEventListener("click",e=>{
+
   if(e.target===viewer){
+
     viewer.close();
   }
 });
 
 document.addEventListener("keydown",e=>{
+
   if(!viewer.open)return;
 
   if(e.key==="ArrowLeft"){
+
     moveViewer(-1);
   }
 
   if(e.key==="ArrowRight"){
+
     moveViewer(1);
   }
 });
@@ -1452,8 +1703,10 @@ document.addEventListener("keydown",e=>{
 let viewerTouchStart=0;
 
 viewer.addEventListener("touchstart",e=>{
+
   viewerTouchStart=
     e.changedTouches[0].screenX;
+
 },{passive:true});
 
 viewer.addEventListener("touchend",e=>{
@@ -1463,10 +1716,12 @@ viewer.addEventListener("touchend",e=>{
     viewerTouchStart;
 
   if(Math.abs(difference)>40){
+
     moveViewer(
       difference<0?1:-1
     );
   }
+
 },{passive:true});
 
 /* FOOTER YEAR */
