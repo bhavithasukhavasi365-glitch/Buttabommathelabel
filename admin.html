@@ -117,6 +117,8 @@ button:disabled{opacity:.5;cursor:wait}
 .photo-note{font-size:12px;color:#716a72}
 .item .fields{grid-template-columns:1fr 1fr}
 .item .wide{grid-column:1/-1}
+.stock-available{color:#365b3a}
+.stock-sold{color:#a43e48}
 @media(max-width:520px){
   .item .fields{grid-template-columns:1fr}
 }
@@ -176,9 +178,11 @@ placeholder="Pure Chiffon Maxi">
 min="0.01" step="0.01" required>
 </label>
 
-<label>Available Pieces *
-<input name="stock" type="number"
-min="0" step="1" required value="1">
+<label>Stock Status *
+<select name="stock" required>
+<option value="1">Available</option>
+<option value="0">Sold Out</option>
+</select>
 </label>
 
 <label>Sizes
@@ -225,6 +229,7 @@ Checking login…
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 
 <script>
+
 const SUPABASE_URL =
 "https://knzgtcrtxrilyqvxxjwz.supabase.co";
 
@@ -257,25 +262,25 @@ const $=id=>document.getElementById(id);
 let user=null;
 
 function showStatus(message,error=false){
-$("status").textContent=message;
-$("status").className=error?"error":"";
+  $("status").textContent=message;
+  $("status").className=error?"error":"";
 }
 
 function isAdmin(){
-return !!user&&user.id===ADMIN_UID;
+  return !!user&&user.id===ADMIN_UID;
 }
 
 function makeCategorySelect(selected=""){
-const select=document.createElement("select");
-select.required=true;
-select.add(new Option("Select category",""));
+  const select=document.createElement("select");
+  select.required=true;
+  select.add(new Option("Select category",""));
 
-CATEGORY_LIST.forEach(category=>{
-select.add(new Option(category,category));
-});
+  CATEGORY_LIST.forEach(category=>{
+    select.add(new Option(category,category));
+  });
 
-select.value=selected;
-return select;
+  select.value=selected;
+  return select;
 }
 
 const addCategory=$("addForm")
@@ -284,509 +289,583 @@ const addCategory=$("addForm")
 addCategory.add(new Option("Select category",""));
 
 CATEGORY_LIST.forEach(category=>{
-addCategory.add(new Option(category,category));
+  addCategory.add(new Option(category,category));
 });
 
 async function updateAuth(){
-const {data,error}=await db.auth.getUser();
 
-if(error){
-console.warn("Auth check:",error.message);
-}
+  const {data,error}=await db.auth.getUser();
 
-user=data?.user||null;
+  if(error){
+    console.warn("Auth check:",error.message);
+  }
 
-$("login").classList.toggle("hidden",isAdmin());
-$("dashboard").classList.toggle("hidden",!isAdmin());
+  user=data?.user||null;
 
-if(isAdmin()){
-$("email").textContent=user.email||"";
-await loadProducts();
-}else{
-showStatus(
-user?"This Google account is not authorized.":
-"Sign in to manage your products.",
-!!user
-);
-}
+  $("login").classList.toggle("hidden",isAdmin());
+  $("dashboard").classList.toggle("hidden",!isAdmin());
+
+  if(isAdmin()){
+    $("email").textContent=user.email||"";
+    await loadProducts();
+  }else{
+    showStatus(
+      user?"This Google account is not authorized.":
+      "Sign in to manage your products.",
+      !!user
+    );
+  }
 }
 
 $("signIn").onclick=async()=>{
-const {error}=await db.auth.signInWithOAuth({
-provider:"google",
-options:{
-redirectTo:
-"https://buttabommathelabel.netlify.app/admin.html"
-}
-});
 
-if(error)showStatus(error.message,true);
+  const {error}=await db.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+      redirectTo:
+      "https://buttabommathelabel.netlify.app/admin.html"
+    }
+  });
+
+  if(error)showStatus(error.message,true);
 };
 
 $("signOut").onclick=async()=>{
-await db.auth.signOut();
-await updateAuth();
+  await db.auth.signOut();
+  await updateAuth();
 };
 
 function validatePhoto(file){
-if(!file)throw Error("Choose a product photo.");
 
-const allowed=[
-"image/jpeg",
-"image/png",
-"image/webp"
-];
+  if(!file)throw Error("Choose a product photo.");
 
-if(!allowed.includes(file.type)){
-throw Error("Only JPG, PNG and WebP photos are supported.");
-}
+  const allowed=[
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
 
-if(file.size>5*1024*1024){
-throw Error("Each photo must be smaller than 5 MB.");
-}
+  if(!allowed.includes(file.type)){
+    throw Error("Only JPG, PNG and WebP photos are supported.");
+  }
+
+  if(file.size>5*1024*1024){
+    throw Error("Each photo must be smaller than 5 MB.");
+  }
 }
 
 async function uploadPhoto(file){
-validatePhoto(file);
 
-const extensions={
-"image/jpeg":"jpg",
-"image/png":"png",
-"image/webp":"webp"
-};
+  validatePhoto(file);
 
-const extension=extensions[file.type];
-const path=crypto.randomUUID()+"."+extension;
+  const extensions={
+    "image/jpeg":"jpg",
+    "image/png":"png",
+    "image/webp":"webp"
+  };
 
-const {data,error}=await db.storage
-.from(BUCKET)
-.upload(path,file,{
-contentType:file.type,
-upsert:false
-});
+  const extension=extensions[file.type];
+  const path=crypto.randomUUID()+"."+extension;
 
-if(error){
-throw Error("Photo upload failed: "+error.message);
-}
+  const {data,error}=await db.storage
+    .from(BUCKET)
+    .upload(path,file,{
+      contentType:file.type,
+      upsert:false
+    });
 
-const {data:publicData}=db.storage
-.from(BUCKET)
-.getPublicUrl(data.path);
+  if(error){
+    throw Error("Photo upload failed: "+error.message);
+  }
 
-return {
-url:publicData.publicUrl,
-path:data.path
-};
+  const {data:publicData}=db.storage
+    .from(BUCKET)
+    .getPublicUrl(data.path);
+
+  return {
+    url:publicData.publicUrl,
+    path:data.path
+  };
 }
 
 async function uploadPhotos(files,uploadedPaths){
-const urls=[];
 
-for(let i=0;i<files.length;i++){
-showStatus(
-"Uploading photo "+(i+1)+" of "+files.length+"…"
-);
+  const urls=[];
 
-const uploaded=await uploadPhoto(files[i]);
+  for(let i=0;i<files.length;i++){
 
-uploadedPaths.push(uploaded.path);
-urls.push(uploaded.url);
-}
+    showStatus(
+      "Uploading photo "+(i+1)+" of "+files.length+"…"
+    );
 
-return urls;
+    const uploaded=await uploadPhoto(files[i]);
+
+    uploadedPaths.push(uploaded.path);
+    urls.push(uploaded.url);
+  }
+
+  return urls;
 }
 
 async function cleanupUploads(paths){
-if(paths.length){
-const {error}=await db.storage
-.from(BUCKET).remove(paths);
 
-if(error){
-console.warn("Upload cleanup failed:",error.message);
-}
-}
+  if(paths.length){
+
+    const {error}=await db.storage
+      .from(BUCKET).remove(paths);
+
+    if(error){
+      console.warn("Upload cleanup failed:",error.message);
+    }
+  }
 }
 
 function getValues(form){
-const values=new FormData(form);
 
-const name=String(values.get("name")||"").trim();
-const category=String(values.get("category")||"");
-const price=Number(values.get("price"));
-const stock=Number(values.get("stock"));
+  const values=new FormData(form);
 
-if(!name){
-throw Error("Enter the product name.");
-}
+  const name=String(values.get("name")||"").trim();
+  const category=String(values.get("category")||"");
+  const price=Number(values.get("price"));
+  const stockStatus=String(values.get("stock")||"");
 
-if(!CATEGORY_LIST.includes(category)){
-throw Error("Select a valid category.");
-}
+  if(!name){
+    throw Error("Enter the product name.");
+  }
 
-if(
-String(values.get("price")||"").trim()===""||
-!Number.isFinite(price)||price<=0
-){
-throw Error("Enter a valid price.");
-}
+  if(!CATEGORY_LIST.includes(category)){
+    throw Error("Select a valid category.");
+  }
 
-if(
-String(values.get("stock")||"").trim()===""||
-!Number.isInteger(stock)||stock<0
-){
-throw Error("Enter a valid stock quantity.");
-}
+  if(
+    String(values.get("price")||"").trim()===""||
+    !Number.isFinite(price)||price<=0
+  ){
+    throw Error("Enter a valid price.");
+  }
 
-return {
-name,
-category,
-price,
-stock,
-sizes:String(values.get("sizes")||"").trim(),
-status:"published"
-};
+  if(!["0","1"].includes(stockStatus)){
+    throw Error("Select a valid stock status.");
+  }
+
+  return {
+    name,
+    category,
+    price,
+    stock:Number(stockStatus),
+    sizes:String(values.get("sizes")||"").trim(),
+    status:"published"
+  };
 }
 
 function getProductPhotos(product){
-const first=String(product.image||"").trim();
 
-const additional=Array.isArray(product.images)
-?product.images.filter(url=>
-typeof url==="string"&&url.trim()
-):[];
+  const first=String(product.image||"").trim();
 
-return [...new Set(
-[first,...additional].filter(Boolean)
-)];
+  const additional=Array.isArray(product.images)
+    ?product.images.filter(url=>
+      typeof url==="string"&&url.trim()
+    ):[];
+
+  return [...new Set(
+    [first,...additional].filter(Boolean)
+  )];
 }
 
 function createThumbnails(urls){
-const row=document.createElement("div");
-row.className="thumbs";
 
-urls.forEach(url=>{
-const img=document.createElement("img");
-img.src=url;
-img.alt="Product photo";
-img.loading="lazy";
-row.appendChild(img);
-});
+  const row=document.createElement("div");
+  row.className="thumbs";
 
-return row;
+  urls.forEach(url=>{
+
+    const img=document.createElement("img");
+    img.src=url;
+    img.alt="Product photo";
+    img.loading="lazy";
+
+    row.appendChild(img);
+  });
+
+  return row;
 }
 
 // ADD PRODUCT
+
 $("addForm").addEventListener("submit",async event=>{
-event.preventDefault();
 
-if(!isAdmin())return;
+  event.preventDefault();
 
-// Save the form reference before awaiting uploads.
-const form=event.currentTarget;
-const saveButton=$("addSave");
-const uploadedPaths=[];
+  if(!isAdmin())return;
 
-saveButton.disabled=true;
+  const form=event.currentTarget;
+  const saveButton=$("addSave");
+  const uploadedPaths=[];
 
-try{
-const values=getValues(form);
+  saveButton.disabled=true;
 
-const files=[
-...form.querySelector('input[name="photo"]').files
-];
+  try{
 
-if(!files.length){
-throw Error("Choose at least one photo.");
-}
+    const values=getValues(form);
 
-const urls=await uploadPhotos(files,uploadedPaths);
+    const files=[
+      ...form.querySelector('input[name="photo"]').files
+    ];
 
-showStatus("Saving product…");
+    if(!files.length){
+      throw Error("Choose at least one photo.");
+    }
 
-const {data,error}=await db.from("products")
-.insert({
-...values,
-image:urls[0],
-images:urls
-})
-.select("id");
+    const urls=await uploadPhotos(files,uploadedPaths);
 
-if(error||!data?.length){
-throw Error(
-"Product save failed: "+
-(error?.message||"No row returned.")
-);
-}
+    showStatus("Saving product…");
 
-// Only clean up newly uploaded files on an actual save failure.
-uploadedPaths.length=0;
+    const {data,error}=await db.from("products")
+      .insert({
+        ...values,
+        image:urls[0],
+        images:urls
+      })
+      .select("id");
 
-// Reset using the saved form reference.
-form.reset();
+    if(error||!data?.length){
+      throw Error(
+        "Product save failed: "+
+        (error?.message||"No row returned.")
+      );
+    }
 
-showStatus(
-"Product published successfully with "+
-urls.length+" photo(s)!"
-);
+    uploadedPaths.length=0;
 
-await loadProducts(false);
+    form.reset();
 
-}catch(error){
-await cleanupUploads(uploadedPaths);
-showStatus(error.message,true);
-}finally{
-saveButton.disabled=false;
-}
+    showStatus(
+      "Product published successfully with "+
+      urls.length+" photo(s)!"
+    );
+
+    await loadProducts(false);
+
+  }catch(error){
+
+    await cleanupUploads(uploadedPaths);
+    showStatus(error.message,true);
+
+  }finally{
+
+    saveButton.disabled=false;
+  }
 });
 
 function makeField(labelText,name,value,type="text"){
-const label=document.createElement("label");
-label.textContent=labelText;
 
-const input=document.createElement("input");
-input.name=name;
-input.type=type;
-input.value=value??"";
+  const label=document.createElement("label");
+  label.textContent=labelText;
 
-if(type==="number"){
-input.min=name==="price"?"0.01":"0";
-input.step=name==="price"?"0.01":"1";
+  const input=document.createElement("input");
+  input.name=name;
+  input.type=type;
+  input.value=value??"";
+
+  if(type==="number"){
+    input.min=name==="price"?"0.01":"0";
+    input.step=name==="price"?"0.01":"1";
+  }
+
+  label.appendChild(input);
+  return label;
 }
 
-label.appendChild(input);
-return label;
+// STOCK STATUS DROPDOWN
+
+function makeStockField(stock){
+
+  const label=document.createElement("label");
+  label.textContent="Stock Status";
+
+  const select=document.createElement("select");
+  select.name="stock";
+  select.required=true;
+
+  select.add(new Option("Available","1"));
+  select.add(new Option("Sold Out","0"));
+
+  select.value=Number(stock)>0?"1":"0";
+
+  function updateColor(){
+    select.className=select.value==="1"
+      ?"stock-available"
+      :"stock-sold";
+  }
+
+  updateColor();
+  select.addEventListener("change",updateColor);
+
+  label.appendChild(select);
+
+  return label;
 }
 
 async function loadProducts(showMessage=true){
-if(!isAdmin())return;
 
-const {data,error}=await db.from("products")
-.select(
-"id,name,category,price,stock,sizes,image,images,status"
-)
-.order("id",{ascending:false});
+  if(!isAdmin())return;
 
-if(error){
-showStatus("Cannot load products: "+error.message,true);
-return;
-}
+  const {data,error}=await db.from("products")
+    .select(
+      "id,name,category,price,stock,sizes,image,images,status"
+    )
+    .order("id",{ascending:false});
 
-$("products").replaceChildren();
+  if(error){
+    showStatus("Cannot load products: "+error.message,true);
+    return;
+  }
 
-(data||[]).forEach(renderProduct);
+  $("products").replaceChildren();
 
-if(showMessage){
-showStatus("Loaded "+data.length+" products.");
-}
+  (data||[]).forEach(renderProduct);
+
+  if(showMessage){
+    showStatus("Loaded "+data.length+" products.");
+  }
 }
 
 function renderProduct(product){
-const card=document.createElement("div");
-card.className="item";
 
-const existingPhotos=getProductPhotos(product);
+  const card=document.createElement("div");
+  card.className="item";
 
-const cover=document.createElement("img");
-cover.className="cover";
-cover.src=existingPhotos[0]||"";
-cover.alt=product.name||"Product photo";
+  const existingPhotos=getProductPhotos(product);
 
-cover.onerror=()=>{
-cover.alt="Photo unavailable";
-};
+  const cover=document.createElement("img");
+  cover.className="cover";
+  cover.src=existingPhotos[0]||"";
+  cover.alt=product.name||"Product photo";
 
-card.appendChild(cover);
-card.appendChild(createThumbnails(existingPhotos));
+  cover.onerror=()=>{
+    cover.alt="Photo unavailable";
+  };
 
-const title=document.createElement("h3");
-title.textContent=product.name||"Unnamed product";
-card.appendChild(title);
+  card.appendChild(cover);
+  card.appendChild(createThumbnails(existingPhotos));
 
-const note=document.createElement("p");
-note.className="muted";
-note.textContent=product.status==="published"
-?"Visible on website":"Save to publish product";
+  const title=document.createElement("h3");
+  title.textContent=product.name||"Unnamed product";
 
-card.appendChild(note);
+  card.appendChild(title);
 
-const form=document.createElement("form");
+  const note=document.createElement("p");
+  note.className="muted";
 
-const fields=document.createElement("div");
-fields.className="fields";
+  note.textContent=product.status==="published"
+    ?"Visible on website"
+    :"Save to publish product";
 
-fields.append(
-makeField("Product Name","name",product.name),
-makeField("Price (₹)","price",product.price,"number"),
-makeField("Stock","stock",product.stock,"number"),
-makeField("Sizes","sizes",product.sizes)
-);
+  card.appendChild(note);
 
-const categoryLabel=document.createElement("label");
-categoryLabel.textContent="Category";
+  const form=document.createElement("form");
 
-const categorySelect=makeCategorySelect(
-product.category
-);
+  const fields=document.createElement("div");
+  fields.className="fields";
 
-categorySelect.name="category";
-categoryLabel.appendChild(categorySelect);
-fields.appendChild(categoryLabel);
+  fields.append(
+    makeField("Product Name","name",product.name),
+    makeField("Price (₹)","price",product.price,"number"),
+    makeStockField(product.stock),
+    makeField("Sizes","sizes",product.sizes)
+  );
 
-const photoLabel=document.createElement("label");
-photoLabel.textContent="Add Photos (optional)";
-photoLabel.className="wide";
+  const categoryLabel=document.createElement("label");
+  categoryLabel.textContent="Category";
 
-const photoInput=document.createElement("input");
-photoInput.type="file";
-photoInput.name="photo";
-photoInput.accept="image/jpeg,image/png,image/webp";
-photoInput.multiple=true;
+  const categorySelect=makeCategorySelect(
+    product.category
+  );
 
-photoLabel.appendChild(photoInput);
-fields.appendChild(photoLabel);
+  categorySelect.name="category";
 
-const replaceLabel=document.createElement("label");
-replaceLabel.className="wide";
+  categoryLabel.appendChild(categorySelect);
+  fields.appendChild(categoryLabel);
 
-const replaceInput=document.createElement("input");
-replaceInput.type="checkbox";
-replaceInput.name="replacePhotos";
-replaceInput.style.width="auto";
+  const photoLabel=document.createElement("label");
+  photoLabel.textContent="Add Photos (optional)";
+  photoLabel.className="wide";
 
-replaceLabel.append(
-replaceInput,
-document.createTextNode(
-" Replace all old photos with selected new photos"
-)
-);
+  const photoInput=document.createElement("input");
+  photoInput.type="file";
+  photoInput.name="photo";
+  photoInput.accept="image/jpeg,image/png,image/webp";
+  photoInput.multiple=true;
 
-fields.appendChild(replaceLabel);
-form.appendChild(fields);
+  photoLabel.appendChild(photoInput);
+  fields.appendChild(photoLabel);
 
-const saveButton=document.createElement("button");
-saveButton.type="submit";
-saveButton.textContent="Save & Publish";
-form.appendChild(saveButton);
+  const replaceLabel=document.createElement("label");
+  replaceLabel.className="wide";
 
-const deleteButton=document.createElement("button");
-deleteButton.type="button";
-deleteButton.className="danger";
-deleteButton.textContent="Delete";
-form.appendChild(deleteButton);
+  const replaceInput=document.createElement("input");
+  replaceInput.type="checkbox";
+  replaceInput.name="replacePhotos";
+  replaceInput.style.width="auto";
 
-card.appendChild(form);
-$("products").appendChild(card);
+  replaceLabel.append(
+    replaceInput,
+    document.createTextNode(
+      " Replace all old photos with selected new photos"
+    )
+  );
 
-// UPDATE EXISTING PRODUCT
-form.addEventListener("submit",async event=>{
-event.preventDefault();
+  fields.appendChild(replaceLabel);
+  form.appendChild(fields);
 
-if(!isAdmin())return;
+  const saveButton=document.createElement("button");
+  saveButton.type="submit";
+  saveButton.textContent="Save & Publish";
 
-const currentForm=event.currentTarget;
-const uploadedPaths=[];
+  form.appendChild(saveButton);
 
-saveButton.disabled=true;
+  const deleteButton=document.createElement("button");
+  deleteButton.type="button";
+  deleteButton.className="danger";
+  deleteButton.textContent="Delete";
 
-try{
-const values=getValues(currentForm);
+  form.appendChild(deleteButton);
 
-const files=[...photoInput.files];
-const replace=replaceInput.checked;
+  card.appendChild(form);
+  $("products").appendChild(card);
 
-if(replace&&files.length===0){
-throw Error(
-"Choose new photos before selecting Replace all old photos."
-);
-}
+  // UPDATE EXISTING PRODUCT
 
-let urls=replace?[]:getProductPhotos(product);
+  form.addEventListener("submit",async event=>{
 
-if(files.length){
-const added=await uploadPhotos(files,uploadedPaths);
-urls.push(...added);
-}
+    event.preventDefault();
 
-urls=[...new Set(urls)];
+    if(!isAdmin())return;
 
-if(!urls.length){
-throw Error("Choose at least one product photo.");
-}
+    const currentForm=event.currentTarget;
+    const uploadedPaths=[];
 
-showStatus("Saving product gallery…");
+    saveButton.disabled=true;
 
-const {data,error}=await db.from("products")
-.update({
-...values,
-image:urls[0],
-images:urls
-})
-.eq("id",product.id)
-.select("id");
+    try{
 
-if(error||!data?.length){
-throw Error(
-"Save failed: "+(error?.message||"No row updated.")
-);
-}
+      const values=getValues(currentForm);
 
-uploadedPaths.length=0;
+      // Preserve existing positive stock values
+      // when the product remains available.
 
-showStatus(
-"Product saved with "+urls.length+" photo(s)!"
-);
+      if(values.stock===1&&Number(product.stock)>0){
+        values.stock=Number(product.stock);
+      }
 
-await loadProducts(false);
+      const files=[...photoInput.files];
+      const replace=replaceInput.checked;
 
-}catch(error){
-await cleanupUploads(uploadedPaths);
-showStatus(error.message,true);
-}finally{
-saveButton.disabled=false;
-}
-});
+      if(replace&&files.length===0){
+        throw Error(
+          "Choose new photos before selecting Replace all old photos."
+        );
+      }
 
-// DELETE PRODUCT
-deleteButton.addEventListener("click",async()=>{
-if(!isAdmin())return;
+      let urls=replace?[]:getProductPhotos(product);
 
-const confirmed=confirm(
-"Permanently delete "+(product.name||"this product")+"?"
-);
+      if(files.length){
 
-if(!confirmed)return;
+        const added=await uploadPhotos(files,uploadedPaths);
 
-deleteButton.disabled=true;
+        urls.push(...added);
+      }
 
-const {data,error}=await db.from("products")
-.delete()
-.eq("id",product.id)
-.select("id");
+      urls=[...new Set(urls)];
 
-if(error||!data?.length){
-showStatus(
-"Delete failed: "+
-(error?.message||"No row deleted."),
-true
-);
-deleteButton.disabled=false;
-return;
-}
+      if(!urls.length){
+        throw Error("Choose at least one product photo.");
+      }
 
-showStatus("Product deleted successfully.");
-await loadProducts(false);
-});
+      showStatus("Saving product gallery…");
+
+      const {data,error}=await db.from("products")
+        .update({
+          ...values,
+          image:urls[0],
+          images:urls
+        })
+        .eq("id",product.id)
+        .select("id");
+
+      if(error||!data?.length){
+        throw Error(
+          "Save failed: "+(error?.message||"No row updated.")
+        );
+      }
+
+      uploadedPaths.length=0;
+
+      showStatus(
+        "Product saved successfully. Status: "+
+        (values.stock>0?"Available":"Sold Out")
+      );
+
+      await loadProducts(false);
+
+    }catch(error){
+
+      await cleanupUploads(uploadedPaths);
+      showStatus(error.message,true);
+
+    }finally{
+
+      saveButton.disabled=false;
+    }
+  });
+
+  // DELETE PRODUCT
+
+  deleteButton.addEventListener("click",async()=>{
+
+    if(!isAdmin())return;
+
+    const confirmed=confirm(
+      "Permanently delete "+(product.name||"this product")+"?"
+    );
+
+    if(!confirmed)return;
+
+    deleteButton.disabled=true;
+
+    const {data,error}=await db.from("products")
+      .delete()
+      .eq("id",product.id)
+      .select("id");
+
+    if(error||!data?.length){
+
+      showStatus(
+        "Delete failed: "+
+        (error?.message||"No row deleted."),
+        true
+      );
+
+      deleteButton.disabled=false;
+      return;
+    }
+
+    showStatus("Product deleted successfully.");
+
+    await loadProducts(false);
+  });
 }
 
 $("reload").addEventListener("click",()=>{
-loadProducts();
+  loadProducts();
 });
 
 db.auth.onAuthStateChange(()=>{
-setTimeout(updateAuth,0);
+  setTimeout(updateAuth,0);
 });
 
 updateAuth();
+
 </script>
 </body>
 </html>
