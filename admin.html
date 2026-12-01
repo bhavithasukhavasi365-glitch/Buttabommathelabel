@@ -40,7 +40,11 @@ main{max-width:1100px;margin:auto;padding:20px}
   grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
   gap:12px;
 }
-label{display:block;font-weight:600;font-size:13px}
+label{
+  display:block;
+  font-weight:600;
+  font-size:13px;
+}
 input,select{
   display:block;
   width:100%;
@@ -126,6 +130,7 @@ button:disabled{opacity:.5;cursor:wait}
 </head>
 
 <body>
+
 <header>
 <h1>Buttabomma The Label</h1>
 <div>Easy Product Manager · Multiple Photos</div>
@@ -148,10 +153,12 @@ button:disabled{opacity:.5;cursor:wait}
 Products are published automatically when saved.
 </p>
 </div>
+
 <div>
 <a href="/" target="_blank" rel="noopener">
 View Customer Catalogue
 </a>
+
 <button id="signOut" class="secondary">
 Sign Out
 </button>
@@ -159,9 +166,11 @@ Sign Out
 </div>
 
 <section class="panel">
+
 <h2>Add New Product</h2>
 
 <form id="addForm">
+
 <div class="fields">
 
 <label>Product Name *
@@ -206,6 +215,7 @@ The first photo becomes the cover image.
 <button id="addSave" type="submit">
 Save & Publish Product
 </button>
+
 </form>
 </section>
 
@@ -241,20 +251,27 @@ const ADMIN_UID =
 
 const BUCKET="product-images";
 
+// ALL 13 PRODUCT CATEGORIES
+
 const CATEGORY_LIST=[
-"Georgette",
-"Pure Georgette",
-"Pure Chiffon",
-"Chiffon Georgette",
-"Crush Chiffon",
-"Mul Chanderi",
-"Mul Cotton",
-"Half Sarees",
-"Designer Frocks"
+  "Georgette",
+  "Pure Georgette",
+  "Pure Chiffon",
+  "Chiffon Georgette",
+  "Crush Chiffon",
+  "Mul Chanderi",
+  "Mul Cotton",
+  "Half Sarees",
+  "Designer Frocks",
+  "Handloom Narayanpeta",
+  "Paithani",
+  "Patola",
+  "Organza"
 ];
 
 const db=window.supabase.createClient(
-SUPABASE_URL,SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 const $=id=>document.getElementById(id);
@@ -271,7 +288,9 @@ function isAdmin(){
 }
 
 function makeCategorySelect(selected=""){
+
   const select=document.createElement("select");
+
   select.required=true;
   select.add(new Option("Select category",""));
 
@@ -280,6 +299,7 @@ function makeCategorySelect(selected=""){
   });
 
   select.value=selected;
+
   return select;
 }
 
@@ -292,6 +312,8 @@ CATEGORY_LIST.forEach(category=>{
   addCategory.add(new Option(category,category));
 });
 
+// GOOGLE LOGIN
+
 async function updateAuth(){
 
   const {data,error}=await db.auth.getUser();
@@ -303,12 +325,20 @@ async function updateAuth(){
   user=data?.user||null;
 
   $("login").classList.toggle("hidden",isAdmin());
-  $("dashboard").classList.toggle("hidden",!isAdmin());
+
+  $("dashboard").classList.toggle(
+    "hidden",
+    !isAdmin()
+  );
 
   if(isAdmin()){
+
     $("email").textContent=user.email||"";
+
     await loadProducts();
+
   }else{
+
     showStatus(
       user?"This Google account is not authorized.":
       "Sign in to manage your products.",
@@ -327,7 +357,9 @@ $("signIn").onclick=async()=>{
     }
   });
 
-  if(error)showStatus(error.message,true);
+  if(error){
+    showStatus(error.message,true);
+  }
 };
 
 $("signOut").onclick=async()=>{
@@ -335,9 +367,13 @@ $("signOut").onclick=async()=>{
   await updateAuth();
 };
 
+// PHOTO VALIDATION
+
 function validatePhoto(file){
 
-  if(!file)throw Error("Choose a product photo.");
+  if(!file){
+    throw Error("Choose a product photo.");
+  }
 
   const allowed=[
     "image/jpeg",
@@ -346,13 +382,19 @@ function validatePhoto(file){
   ];
 
   if(!allowed.includes(file.type)){
-    throw Error("Only JPG, PNG and WebP photos are supported.");
+    throw Error(
+      "Only JPG, PNG and WebP photos are supported."
+    );
   }
 
   if(file.size>5*1024*1024){
-    throw Error("Each photo must be smaller than 5 MB.");
+    throw Error(
+      "Each photo must be smaller than 5 MB."
+    );
   }
 }
+
+// UPLOAD PHOTOS
 
 async function uploadPhoto(file){
 
@@ -365,6 +407,7 @@ async function uploadPhoto(file){
   };
 
   const extension=extensions[file.type];
+
   const path=crypto.randomUUID()+"."+extension;
 
   const {data,error}=await db.storage
@@ -375,7 +418,9 @@ async function uploadPhoto(file){
     });
 
   if(error){
-    throw Error("Photo upload failed: "+error.message);
+    throw Error(
+      "Photo upload failed: "+error.message
+    );
   }
 
   const {data:publicData}=db.storage
@@ -395,12 +440,14 @@ async function uploadPhotos(files,uploadedPaths){
   for(let i=0;i<files.length;i++){
 
     showStatus(
-      "Uploading photo "+(i+1)+" of "+files.length+"…"
+      "Uploading photo "+(i+1)+
+      " of "+files.length+"…"
     );
 
     const uploaded=await uploadPhoto(files[i]);
 
     uploadedPaths.push(uploaded.path);
+
     urls.push(uploaded.url);
   }
 
@@ -412,22 +459,39 @@ async function cleanupUploads(paths){
   if(paths.length){
 
     const {error}=await db.storage
-      .from(BUCKET).remove(paths);
+      .from(BUCKET)
+      .remove(paths);
 
     if(error){
-      console.warn("Upload cleanup failed:",error.message);
+      console.warn(
+        "Upload cleanup failed:",
+        error.message
+      );
     }
   }
 }
+
+// GET PRODUCT DETAILS
 
 function getValues(form){
 
   const values=new FormData(form);
 
-  const name=String(values.get("name")||"").trim();
-  const category=String(values.get("category")||"");
-  const price=Number(values.get("price"));
-  const stockStatus=String(values.get("stock")||"");
+  const name=String(
+    values.get("name")||""
+  ).trim();
+
+  const category=String(
+    values.get("category")||""
+  );
+
+  const price=Number(
+    values.get("price")
+  );
+
+  const stockStatus=String(
+    values.get("stock")||""
+  );
 
   if(!name){
     throw Error("Enter the product name.");
@@ -439,7 +503,8 @@ function getValues(form){
 
   if(
     String(values.get("price")||"").trim()===""||
-    !Number.isFinite(price)||price<=0
+    !Number.isFinite(price)||
+    price<=0
   ){
     throw Error("Enter a valid price.");
   }
@@ -453,14 +518,20 @@ function getValues(form){
     category,
     price,
     stock:Number(stockStatus),
-    sizes:String(values.get("sizes")||"").trim(),
+    sizes:String(
+      values.get("sizes")||""
+    ).trim(),
     status:"published"
   };
 }
 
+// PRODUCT PHOTO GALLERY
+
 function getProductPhotos(product){
 
-  const first=String(product.image||"").trim();
+  const first=String(
+    product.image||""
+  ).trim();
 
   const additional=Array.isArray(product.images)
     ?product.images.filter(url=>
@@ -475,11 +546,13 @@ function getProductPhotos(product){
 function createThumbnails(urls){
 
   const row=document.createElement("div");
+
   row.className="thumbs";
 
   urls.forEach(url=>{
 
     const img=document.createElement("img");
+
     img.src=url;
     img.alt="Product photo";
     img.loading="lazy";
@@ -490,134 +563,180 @@ function createThumbnails(urls){
   return row;
 }
 
-// ADD PRODUCT
+// ADD NEW PRODUCT
 
-$("addForm").addEventListener("submit",async event=>{
+$("addForm").addEventListener(
+  "submit",
+  async event=>{
 
-  event.preventDefault();
+    event.preventDefault();
 
-  if(!isAdmin())return;
+    if(!isAdmin())return;
 
-  const form=event.currentTarget;
-  const saveButton=$("addSave");
-  const uploadedPaths=[];
+    const form=event.currentTarget;
 
-  saveButton.disabled=true;
+    const saveButton=$("addSave");
 
-  try{
+    const uploadedPaths=[];
 
-    const values=getValues(form);
+    saveButton.disabled=true;
 
-    const files=[
-      ...form.querySelector('input[name="photo"]').files
-    ];
+    try{
 
-    if(!files.length){
-      throw Error("Choose at least one photo.");
-    }
+      const values=getValues(form);
 
-    const urls=await uploadPhotos(files,uploadedPaths);
+      const files=[
+        ...form.querySelector(
+          'input[name="photo"]'
+        ).files
+      ];
 
-    showStatus("Saving product…");
+      if(!files.length){
+        throw Error(
+          "Choose at least one photo."
+        );
+      }
 
-    const {data,error}=await db.from("products")
-      .insert({
-        ...values,
-        image:urls[0],
-        images:urls
-      })
-      .select("id");
-
-    if(error||!data?.length){
-      throw Error(
-        "Product save failed: "+
-        (error?.message||"No row returned.")
+      const urls=await uploadPhotos(
+        files,
+        uploadedPaths
       );
+
+      showStatus("Saving product…");
+
+      const {data,error}=await db
+        .from("products")
+        .insert({
+          ...values,
+          image:urls[0],
+          images:urls
+        })
+        .select("id");
+
+      if(error||!data?.length){
+        throw Error(
+          "Product save failed: "+
+          (error?.message||"No row returned.")
+        );
+      }
+
+      uploadedPaths.length=0;
+
+      form.reset();
+
+      showStatus(
+        "Product published successfully with "+
+        urls.length+" photo(s)!"
+      );
+
+      await loadProducts(false);
+
+    }catch(error){
+
+      await cleanupUploads(uploadedPaths);
+
+      showStatus(error.message,true);
+
+    }finally{
+
+      saveButton.disabled=false;
     }
-
-    uploadedPaths.length=0;
-
-    form.reset();
-
-    showStatus(
-      "Product published successfully with "+
-      urls.length+" photo(s)!"
-    );
-
-    await loadProducts(false);
-
-  }catch(error){
-
-    await cleanupUploads(uploadedPaths);
-    showStatus(error.message,true);
-
-  }finally{
-
-    saveButton.disabled=false;
   }
-});
+);
 
-function makeField(labelText,name,value,type="text"){
+// EDIT PRODUCT FIELDS
+
+function makeField(
+  labelText,
+  name,
+  value,
+  type="text"
+){
 
   const label=document.createElement("label");
+
   label.textContent=labelText;
 
   const input=document.createElement("input");
+
   input.name=name;
   input.type=type;
   input.value=value??"";
 
   if(type==="number"){
+
     input.min=name==="price"?"0.01":"0";
+
     input.step=name==="price"?"0.01":"1";
   }
 
   label.appendChild(input);
+
   return label;
 }
 
-// STOCK STATUS DROPDOWN
+// AVAILABLE / SOLD OUT
 
 function makeStockField(stock){
 
   const label=document.createElement("label");
+
   label.textContent="Stock Status";
 
   const select=document.createElement("select");
+
   select.name="stock";
   select.required=true;
 
-  select.add(new Option("Available","1"));
-  select.add(new Option("Sold Out","0"));
+  select.add(
+    new Option("Available","1")
+  );
+
+  select.add(
+    new Option("Sold Out","0")
+  );
 
   select.value=Number(stock)>0?"1":"0";
 
   function updateColor(){
+
     select.className=select.value==="1"
       ?"stock-available"
       :"stock-sold";
   }
 
   updateColor();
-  select.addEventListener("change",updateColor);
+
+  select.addEventListener(
+    "change",
+    updateColor
+  );
 
   label.appendChild(select);
 
   return label;
 }
 
+// LOAD PRODUCTS
+
 async function loadProducts(showMessage=true){
 
   if(!isAdmin())return;
 
-  const {data,error}=await db.from("products")
+  const {data,error}=await db
+    .from("products")
     .select(
       "id,name,category,price,stock,sizes,image,images,status"
     )
     .order("id",{ascending:false});
 
   if(error){
-    showStatus("Cannot load products: "+error.message,true);
+
+    showStatus(
+      "Cannot load products: "+error.message,
+      true
+    );
+
     return;
   }
 
@@ -626,18 +745,25 @@ async function loadProducts(showMessage=true){
   (data||[]).forEach(renderProduct);
 
   if(showMessage){
-    showStatus("Loaded "+data.length+" products.");
+
+    showStatus(
+      "Loaded "+data.length+" products."
+    );
   }
 }
+
+// DISPLAY EXISTING PRODUCTS
 
 function renderProduct(product){
 
   const card=document.createElement("div");
+
   card.className="item";
 
   const existingPhotos=getProductPhotos(product);
 
   const cover=document.createElement("img");
+
   cover.className="cover";
   cover.src=existingPhotos[0]||"";
   cover.alt=product.name||"Product photo";
@@ -647,14 +773,20 @@ function renderProduct(product){
   };
 
   card.appendChild(cover);
-  card.appendChild(createThumbnails(existingPhotos));
+
+  card.appendChild(
+    createThumbnails(existingPhotos)
+  );
 
   const title=document.createElement("h3");
-  title.textContent=product.name||"Unnamed product";
+
+  title.textContent=
+    product.name||"Unnamed product";
 
   card.appendChild(title);
 
   const note=document.createElement("p");
+
   note.className="muted";
 
   note.textContent=product.status==="published"
@@ -666,16 +798,36 @@ function renderProduct(product){
   const form=document.createElement("form");
 
   const fields=document.createElement("div");
+
   fields.className="fields";
 
   fields.append(
-    makeField("Product Name","name",product.name),
-    makeField("Price (₹)","price",product.price,"number"),
+
+    makeField(
+      "Product Name",
+      "name",
+      product.name
+    ),
+
+    makeField(
+      "Price (₹)",
+      "price",
+      product.price,
+      "number"
+    ),
+
     makeStockField(product.stock),
-    makeField("Sizes","sizes",product.sizes)
+
+    makeField(
+      "Sizes",
+      "sizes",
+      product.sizes
+    )
   );
 
-  const categoryLabel=document.createElement("label");
+  const categoryLabel=
+    document.createElement("label");
+
   categoryLabel.textContent="Category";
 
   const categorySelect=makeCategorySelect(
@@ -685,25 +837,39 @@ function renderProduct(product){
   categorySelect.name="category";
 
   categoryLabel.appendChild(categorySelect);
+
   fields.appendChild(categoryLabel);
 
-  const photoLabel=document.createElement("label");
+  const photoLabel=
+    document.createElement("label");
+
   photoLabel.textContent="Add Photos (optional)";
+
   photoLabel.className="wide";
 
-  const photoInput=document.createElement("input");
+  const photoInput=
+    document.createElement("input");
+
   photoInput.type="file";
   photoInput.name="photo";
-  photoInput.accept="image/jpeg,image/png,image/webp";
+
+  photoInput.accept=
+    "image/jpeg,image/png,image/webp";
+
   photoInput.multiple=true;
 
   photoLabel.appendChild(photoInput);
+
   fields.appendChild(photoLabel);
 
-  const replaceLabel=document.createElement("label");
+  const replaceLabel=
+    document.createElement("label");
+
   replaceLabel.className="wide";
 
-  const replaceInput=document.createElement("input");
+  const replaceInput=
+    document.createElement("input");
+
   replaceInput.type="checkbox";
   replaceInput.name="replacePhotos";
   replaceInput.style.width="auto";
@@ -716,149 +882,192 @@ function renderProduct(product){
   );
 
   fields.appendChild(replaceLabel);
+
   form.appendChild(fields);
 
-  const saveButton=document.createElement("button");
+  const saveButton=
+    document.createElement("button");
+
   saveButton.type="submit";
+
   saveButton.textContent="Save & Publish";
 
   form.appendChild(saveButton);
 
-  const deleteButton=document.createElement("button");
+  const deleteButton=
+    document.createElement("button");
+
   deleteButton.type="button";
+
   deleteButton.className="danger";
+
   deleteButton.textContent="Delete";
 
   form.appendChild(deleteButton);
 
   card.appendChild(form);
+
   $("products").appendChild(card);
 
-  // UPDATE EXISTING PRODUCT
+  // UPDATE PRODUCT
 
-  form.addEventListener("submit",async event=>{
+  form.addEventListener(
+    "submit",
+    async event=>{
 
-    event.preventDefault();
+      event.preventDefault();
 
-    if(!isAdmin())return;
+      if(!isAdmin())return;
 
-    const currentForm=event.currentTarget;
-    const uploadedPaths=[];
+      const currentForm=event.currentTarget;
 
-    saveButton.disabled=true;
+      const uploadedPaths=[];
 
-    try{
+      saveButton.disabled=true;
 
-      const values=getValues(currentForm);
+      try{
 
-      // Preserve existing positive stock values
-      // when the product remains available.
+        const values=getValues(currentForm);
 
-      if(values.stock===1&&Number(product.stock)>0){
-        values.stock=Number(product.stock);
-      }
+        // Preserve existing positive stock values.
 
-      const files=[...photoInput.files];
-      const replace=replaceInput.checked;
+        if(
+          values.stock===1&&
+          Number(product.stock)>0
+        ){
+          values.stock=Number(product.stock);
+        }
 
-      if(replace&&files.length===0){
-        throw Error(
-          "Choose new photos before selecting Replace all old photos."
+        const files=[...photoInput.files];
+
+        const replace=replaceInput.checked;
+
+        if(replace&&files.length===0){
+
+          throw Error(
+            "Choose new photos before selecting Replace all old photos."
+          );
+        }
+
+        let urls=replace
+          ?[]
+          :getProductPhotos(product);
+
+        if(files.length){
+
+          const added=await uploadPhotos(
+            files,
+            uploadedPaths
+          );
+
+          urls.push(...added);
+        }
+
+        urls=[...new Set(urls)];
+
+        if(!urls.length){
+
+          throw Error(
+            "Choose at least one product photo."
+          );
+        }
+
+        showStatus("Saving product gallery…");
+
+        const {data,error}=await db
+          .from("products")
+          .update({
+            ...values,
+            image:urls[0],
+            images:urls
+          })
+          .eq("id",product.id)
+          .select("id");
+
+        if(error||!data?.length){
+
+          throw Error(
+            "Save failed: "+
+            (error?.message||"No row updated.")
+          );
+        }
+
+        uploadedPaths.length=0;
+
+        showStatus(
+          "Product saved successfully. Status: "+
+          (values.stock>0
+            ?"Available"
+            :"Sold Out")
         );
+
+        await loadProducts(false);
+
+      }catch(error){
+
+        await cleanupUploads(uploadedPaths);
+
+        showStatus(error.message,true);
+
+      }finally{
+
+        saveButton.disabled=false;
       }
+    }
+  );
 
-      let urls=replace?[]:getProductPhotos(product);
+  // DELETE PRODUCT
 
-      if(files.length){
+  deleteButton.addEventListener(
+    "click",
+    async()=>{
 
-        const added=await uploadPhotos(files,uploadedPaths);
+      if(!isAdmin())return;
 
-        urls.push(...added);
-      }
+      const confirmed=confirm(
+        "Permanently delete "+
+        (product.name||"this product")+"?"
+      );
 
-      urls=[...new Set(urls)];
+      if(!confirmed)return;
 
-      if(!urls.length){
-        throw Error("Choose at least one product photo.");
-      }
+      deleteButton.disabled=true;
 
-      showStatus("Saving product gallery…");
-
-      const {data,error}=await db.from("products")
-        .update({
-          ...values,
-          image:urls[0],
-          images:urls
-        })
+      const {data,error}=await db
+        .from("products")
+        .delete()
         .eq("id",product.id)
         .select("id");
 
       if(error||!data?.length){
-        throw Error(
-          "Save failed: "+(error?.message||"No row updated.")
+
+        showStatus(
+          "Delete failed: "+
+          (error?.message||"No row deleted."),
+          true
         );
+
+        deleteButton.disabled=false;
+
+        return;
       }
 
-      uploadedPaths.length=0;
-
       showStatus(
-        "Product saved successfully. Status: "+
-        (values.stock>0?"Available":"Sold Out")
+        "Product deleted successfully."
       );
 
       await loadProducts(false);
-
-    }catch(error){
-
-      await cleanupUploads(uploadedPaths);
-      showStatus(error.message,true);
-
-    }finally{
-
-      saveButton.disabled=false;
     }
-  });
-
-  // DELETE PRODUCT
-
-  deleteButton.addEventListener("click",async()=>{
-
-    if(!isAdmin())return;
-
-    const confirmed=confirm(
-      "Permanently delete "+(product.name||"this product")+"?"
-    );
-
-    if(!confirmed)return;
-
-    deleteButton.disabled=true;
-
-    const {data,error}=await db.from("products")
-      .delete()
-      .eq("id",product.id)
-      .select("id");
-
-    if(error||!data?.length){
-
-      showStatus(
-        "Delete failed: "+
-        (error?.message||"No row deleted."),
-        true
-      );
-
-      deleteButton.disabled=false;
-      return;
-    }
-
-    showStatus("Product deleted successfully.");
-
-    await loadProducts(false);
-  });
+  );
 }
+
+// REFRESH PRODUCTS
 
 $("reload").addEventListener("click",()=>{
   loadProducts();
 });
+
+// AUTHENTICATION
 
 db.auth.onAuthStateChange(()=>{
   setTimeout(updateAuth,0);
@@ -867,5 +1076,6 @@ db.auth.onAuthStateChange(()=>{
 updateAuth();
 
 </script>
+
 </body>
 </html>
